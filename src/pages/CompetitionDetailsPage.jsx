@@ -45,10 +45,9 @@ export default function CompetitionDetailsPage({ onNavigate }) {
               </h2>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Conducted by <strong>{COMPETITION_META.organizer}</strong>, this
-              national inter-college online quiz tests technical knowledge,
-              UI/UX fundamentals, and analytical speed across two structured
-              rounds.
+              Conducted by <strong>{COMPETITION_META.organizer}</strong>,
+              CodeQuest 2027 tests programming fundamentals, debugging skill,
+              and analytical speed across structured individual rounds.
             </p>
           </Card>
 

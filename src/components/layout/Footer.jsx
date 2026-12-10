@@ -9,9 +9,8 @@ export default function Footer({ onNavigate }) {
         <div className="space-y-4">
           <BrandLogo dark onClick={() => onNavigate("landing")} />
           <p className="text-sm text-slate-400 leading-relaxed">
-            Inter-College Online Quiz Challenge organized by Web2Hub
-            Technologies — individual participation across two competitive
-            rounds.
+            CodeQuest 2027 — Web2Hub’s inaugural coding challenge. Individual
+            participation across multiple competitive stages.
           </p>
         </div>
 

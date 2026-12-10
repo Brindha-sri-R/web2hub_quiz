@@ -1,13 +1,16 @@
 export const WEB2HUB_URL = "https://web2hub.com/";
 
 export const COMPETITION_META = {
-  title: "Web2Hub Coding Challenge",
+  title: "CODEQUEST 2027",
+  eventContext: "Web2Hub’s inaugural coding challenge",
+  foundedText: "Founded March 2026",
   tagline: "THE NEXT LINE IS YOURS.",
+  storyTagline: "Think beyond the code.",
   subtitle:
     "150 participants. Multiple stages. One opportunity to prove your skills.",
   organizer: "Web2Hub Technologies",
   participationType: "Individual Only (No Teams)",
-  eventDateDisplay: "Sunday, 3 January 2027",
+  eventDateDisplay: "Round 1: Jan 3 • Round 2: Jan 10, 2027",
   targetDateISO: "2027-01-03T10:00:00+05:30",
   maxParticipants: 150,
   languages: ["Python", "Java"],
@@ -24,7 +27,7 @@ export const COMPETITION_META = {
     },
     {
       label: "Round 2 — Debugging Challenge",
-      time: "Following Week (Qualifiers Only)",
+      time: "Sunday, 10 January 2027 (Qualifiers Only)",
       status: "Upcoming",
     },
     {
@@ -53,7 +56,7 @@ export const ROUNDS_INFO = [
     badge: "Round 02",
     title: "Debugging Challenge",
     access: "Strictly for Round 1 qualified participants",
-    duration: "Next Week After Round 1",
+    duration: "Sunday, 10 January 2027",
     questionsCount: "Code Debugging & Error Resolution",
     format:
       "Identify logical flaws, runtime edge cases, and syntax bugs in Python and Java programs under timed conditions.",
@@ -187,7 +190,7 @@ export const JOURNEY_STAGES = [
     step: "03",
     phase: "Round 2 — Practical",
     title: "Debugging Challenge",
-    timing: "Following Week",
+    timing: "Sunday, 10 January 2027",
     description:
       "Qualified coders enter a focused debugging round to diagnose and fix broken Python and Java logic.",
   },

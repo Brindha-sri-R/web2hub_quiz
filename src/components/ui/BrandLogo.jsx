@@ -3,7 +3,7 @@ import { WEB2HUB_URL } from "../../data/competitionData";
 export default function BrandLogo({
   href,
   onClick,
-  subtitle = "Inter-College Quiz",
+  subtitle = "CodeQuest 2027",
   dark = false,
 }) {
   const content = (
