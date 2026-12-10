@@ -1,368 +1,469 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
-  Award,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
   ChevronDown,
-  Clock,
-  GraduationCap,
-  Layers,
-  ShieldCheck,
-  Trophy,
-  UserCheck,
+  Code2,
+  Mail,
+  MessageSquare,
+  Terminal,
 } from "lucide-react";
 import {
   COMPETITION_META,
   FAQS,
-  HOW_TO_PARTICIPATE,
-  QUIZ_CATEGORIES,
-  RECOGNITION_INFO,
-  ROUNDS_INFO,
+  HERO_CODE_SNIPPETS,
+  JOURNEY_STAGES,
+  PRIZES_INFO,
   WEB2HUB_URL,
 } from "../data/competitionData";
 import Button from "../components/ui/Button";
-import { Card, StatusBadge } from "../components/ui/Card";
 
-function getRemainingTime(targetISO) {
-  const diff = Math.max(0, new Date(targetISO).getTime() - Date.now());
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-  return { days, hours, minutes, seconds };
-}
+gsap.registerPlugin(ScrollTrigger);
 
-export default function LandingPage({ onNavigate }) {
-  const [countdown, setCountdown] = useState(() =>
-    getRemainingTime(COMPETITION_META.targetDateISO)
-  );
+const EDITORIAL_IMAGE =
+  "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=85";
+
+export default function LandingPage({ onNavigate, registrationStats }) {
+  const pageRef = useRef(null);
+  const journeyWrapRef = useRef(null);
+  const journeyTrackRef = useRef(null);
+  const [activeLang, setActiveLang] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setCountdown(getRemainingTime(COMPETITION_META.targetDateISO));
-    }, 1000);
-    return () => clearInterval(id);
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        // Global scroll progress bar
+        gsap.to(".scroll-progress-bar", {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: pageRef.current,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: true,
+          },
+        });
+
+        // Scene 1: Hero Entrance
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.fromTo(".hero-atmos", { opacity: 0 }, { opacity: 1, duration: 0.9 })
+          .fromTo(
+            ".hero-kicker",
+            { opacity: 0, y: 16 },
+            { opacity: 1, y: 0, duration: 0.5 },
+            "-=0.5"
+          )
+          .fromTo(
+            ".hero-line",
+            { opacity: 0, y: 42 },
+            { opacity: 1, y: 0, duration: 0.7, stagger: 0.12 },
+            "-=0.3"
+          )
+          .fromTo(
+            ".hero-sub",
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.5 },
+            "-=0.35"
+          )
+          .fromTo(
+            ".hero-float-card",
+            { opacity: 0, y: 28 },
+            { opacity: 1, y: 0, duration: 0.65, stagger: 0.14 },
+            "-=0.4"
+          )
+          .fromTo(
+            ".hero-cta-row",
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.45 },
+            "-=0.3"
+          );
+
+        // Subtle continuous float on 3D-inspired rings & code cards
+        gsap.to(".hero-ring-parallax", {
+          y: -14,
+          rotation: 4,
+          duration: 5,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+
+        // Scene 2: Clip-path image reveal & scroll-linked scale
+        gsap.fromTo(
+          ".scene2-image-mask",
+          { clipPath: "inset(14% 0% 14% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".scene2-section",
+              start: "top 78%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".scene2-image-scale",
+          { scale: 1.14 },
+          {
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".scene2-section",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+
+        // Animated 150 capacity counter
+        const counterObj = { val: 0 };
+        gsap.to(counterObj, {
+          val: COMPETITION_META.maxParticipants,
+          duration: 1.3,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: ".capacity-numeral",
+            start: "top 85%",
+            once: true,
+          },
+          onUpdate: () => {
+            const el = document.querySelector(".capacity-numeral");
+            if (el) el.textContent = Math.round(counterObj.val);
+          },
+        });
+
+        // Staggered editorial reveals across scenes
+        gsap.utils.toArray(".editorial-reveal").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 26 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 85%",
+                once: true,
+              },
+            }
+          );
+        });
+      }, pageRef);
+
+      return () => ctx.revert();
+    });
+
+    // Desktop-only pinned horizontal storytelling for Scene 4
+    mm.add(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const wrap = journeyWrapRef.current;
+        const track = journeyTrackRef.current;
+        if (!wrap || !track) return;
+
+        const ctx = gsap.context(() => {
+          const getDistance = () =>
+            Math.max(0, track.scrollWidth - wrap.clientWidth);
+
+          gsap.to(track, {
+            x: () => -getDistance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: wrap,
+              start: "top 12%",
+              end: () => `+=${getDistance() + 260}`,
+              pin: true,
+              scrub: 0.8,
+              invalidateOnRefresh: true,
+            },
+          });
+        }, journeyWrapRef);
+
+        return () => ctx.revert();
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
+  const availabilityLabel = registrationStats
+    ? registrationStats.registrationOpen
+      ? `${registrationStats.seatsRemaining} of ${registrationStats.maxParticipants} seats currently available`
+      : `Registration full (${registrationStats.registeredCount}/${registrationStats.maxParticipants} seats filled)`
+    : "Live seat availability loads from the server";
+
   return (
-    <main className="bg-slate-50">
-      {/* 1. HERO SECTION */}
-      <section className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <StatusBadge status="Individual Only" />
-              <a
-                href={WEB2HUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700"
-              >
-                <span>Conducted by Web2Hub Technologies</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
+    <main ref={pageRef} className="bg-[#070B0E] text-slate-100 overflow-x-clip">
+      {/* Scroll Progress Indicator */}
+      <div className="fixed top-16 left-0 right-0 z-30 h-[2px] bg-white/5 pointer-events-none">
+        <div className="scroll-progress-bar h-full w-full origin-left scale-x-0 bg-emerald-400" />
+      </div>
+
+      {/* SCENE 1: FULL-SCREEN EDITORIAL HERO */}
+      <section className="relative min-h-[calc(100vh-4rem)] flex items-center border-b border-white/10 overflow-hidden">
+        {/* Atmospheric Lighting + Subtle Architectural Grid */}
+        <div
+          className="hero-atmos pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 78% 28%, rgba(16, 185, 129, 0.18), transparent 46%), radial-gradient(circle at 18% 82%, rgba(5, 150, 105, 0.12), transparent 42%), linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+            backgroundSize: "100% 100%, 100% 100%, 64px 64px, 64px 64px",
+          }}
+        />
+
+        {/* Abstract 3D-Inspired Layered Depth Rings */}
+        <div className="hero-ring-parallax pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full border border-emerald-500/15 hidden lg:block">
+          <div className="absolute inset-12 rounded-full border border-white/10" />
+          <div className="absolute inset-24 rounded-full border border-emerald-400/20" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-8">
+            <div className="hero-kicker flex flex-wrap items-center gap-4 text-xs tracking-[0.18em] uppercase text-emerald-400 font-semibold">
+              <span>{COMPETITION_META.title}</span>
+              <span className="text-white/25">•</span>
+              <span>{COMPETITION_META.eventDateDisplay}</span>
             </div>
 
-            <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] tracking-tight text-slate-950 leading-[1.08]">
-              Web2Hub Inter-College{" "}
-              <span className="text-emerald-600">Quiz Challenge</span>
+            <h1 className="font-display font-extrabold text-5xl sm:text-7xl lg:text-[78px] tracking-tight leading-[0.96] text-white">
+              <span className="hero-line block">THE NEXT</span>
+              <span className="hero-line block text-emerald-400">LINE IS</span>
+              <span className="hero-line block">YOURS.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
-              A one-day individual online quiz session open to eligible college
-              students. Attend Round 1 (Preliminary), gain marks to qualify for
-              Round 2 (Final), and earn verified digital certificates.
-            </p>
+            <div className="hero-sub space-y-3 max-w-xl">
+              <p className="text-lg sm:text-xl text-slate-200 font-medium leading-relaxed">
+                {COMPETITION_META.subtitle}
+              </p>
+              <p className="text-sm text-slate-400">
+                Individual Participation Only • Python &amp; Java •{" "}
+                {availabilityLabel}
+              </p>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="hero-cta-row flex flex-wrap items-center gap-4 pt-2">
               <Button
                 variant="primary"
                 size="lg"
                 onClick={() => onNavigate("register")}
+                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-8"
               >
-                <span>Register Now</span>
+                <span>Enter the Arena</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => onNavigate("competition")}
+              <a
+                href="#scene-intro"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/15 text-sm font-semibold text-slate-200 hover:bg-white/5 transition-colors"
               >
-                <span>Explore Competition</span>
-              </Button>
+                <span>Scroll to Explore</span>
+              </a>
             </div>
+          </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100 max-w-lg">
-              <div>
-                <p className="font-display font-extrabold text-xl text-slate-900">
-                  1-Day
-                </p>
-                <p className="text-xs text-slate-500">2-Round Session</p>
+          {/* Floating Code Fragments + Masked Depth */}
+          <div className="lg:col-span-5 space-y-5">
+            {HERO_CODE_SNIPPETS.map((item, idx) => (
+              <div
+                key={item.lang}
+                className={`hero-float-card rounded-2xl bg-[#0D1318]/90 border border-white/10 backdrop-blur-md shadow-2xl overflow-hidden ${
+                  idx === 1 ? "lg:ml-10 border-emerald-500/25" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-white/[0.02]">
+                  <span className="inline-flex items-center gap-2 text-xs font-mono text-slate-400">
+                    <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                    {item.file}
+                  </span>
+                  <span className="text-[11px] font-mono text-emerald-400">
+                    {item.lang}
+                  </span>
+                </div>
+                <pre className="p-5 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed overflow-x-auto">
+                  <code>{item.code}</code>
+                </pre>
               </div>
-              <div>
-                <p className="font-display font-extrabold text-xl text-slate-900">
-                  Individual
-                </p>
-                <p className="text-xs text-slate-500">No Teams Allowed</p>
-              </div>
-              <div>
-                <p className="font-display font-extrabold text-xl text-emerald-600">
-                  Marks
-                </p>
-                <p className="text-xs text-slate-500">&amp; Certificates</p>
-              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SCENE 2: COMPETITION INTRODUCTION & 150-PARTICIPANT LIMIT */}
+      <section
+        id="scene-intro"
+        className="scene2-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32"
+      >
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-5 space-y-8 editorial-reveal">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+              01 / The Premise
+            </p>
+            <div>
+              <span className="capacity-numeral font-display font-extrabold text-7xl sm:text-8xl tracking-tight text-white block leading-none">
+                150
+              </span>
+              <span className="text-sm font-semibold uppercase tracking-widest text-emerald-400 mt-3 block">
+                Individual Seats Maximum
+              </span>
             </div>
-          </motion.div>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              Organized by{" "}
+              <a
+                href={WEB2HUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white underline decoration-emerald-500/60 underline-offset-4 hover:text-emerald-400 inline-flex items-center gap-1"
+              >
+                Web2Hub Technologies
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+              , this challenge strips away team noise. Every participant competes
+              individually—from the initial 50-question screening through live
+              debugging and the final stage.
+            </p>
+            <div className="pt-4 border-t border-white/10 text-sm text-slate-400">
+              <strong className="text-white">Live Status:</strong>{" "}
+              {availabilityLabel}
+            </div>
+          </div>
 
-          {/* Hero Visual + Countdown Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-            className="lg:col-span-5 space-y-5"
-          >
-            <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100 aspect-[16/10]">
+          <div className="lg:col-span-7">
+            <div className="scene2-image-mask rounded-3xl overflow-hidden border border-white/10 aspect-[16/10] bg-[#0D1318]">
               <img
-                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
-                alt="College students preparing for Web2Hub Inter-College Quiz Challenge"
-                className="w-full h-full object-cover"
+                src={EDITORIAL_IMAGE}
+                alt="Editorial code workspace representing Web2Hub Coding Challenge"
+                className="scene2-image-scale w-full h-full object-cover"
               />
             </div>
-
-            {/* 2. COMPETITION COUNTDOWN SECTION */}
-            <Card className="bg-slate-950 text-white border-slate-800" padding="p-5">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
-                  <Clock className="w-3.5 h-3.5" />
-                  Round 1 (Preliminary) Starts In
-                </span>
-                <span className="text-[11px] text-slate-400">Dec 20, 2026</span>
-              </div>
-              <div className="grid grid-cols-4 gap-2.5 text-center">
-                {[
-                  { label: "Days", value: countdown.days },
-                  { label: "Hours", value: countdown.hours },
-                  { label: "Mins", value: countdown.minutes },
-                  { label: "Secs", value: countdown.seconds },
-                ].map((unit) => (
-                  <div
-                    key={unit.label}
-                    className="rounded-xl bg-slate-900 border border-slate-800 py-2.5 px-2"
-                  >
-                    <p className="font-display font-extrabold text-xl sm:text-2xl text-white">
-                      {String(unit.value).padStart(2, "0")}
-                    </p>
-                    <p className="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">
-                      {unit.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 3. COMPETITION OVERVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="max-w-3xl mb-12">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-            Competition Overview
-          </p>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-950 tracking-tight">
-            Built for Fair, Individual Inter-College Excellence
-          </h2>
-          <p className="mt-3 text-slate-600 leading-relaxed">
-            Organized by Web2Hub Technologies, this challenge evaluates
-            students across modern web engineering, UI/UX design, logical
-            reasoning, and digital architecture in a structured online format.
-          </p>
-        </div>
-
-        {/* 4. TWO-ROUND COMPETITION EXPLANATION */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {ROUNDS_INFO.map((round, idx) => (
-            <motion.div
-              key={round.id}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: idx * 0.08 }}
-              whileHover={{ y: -4 }}
-            >
-              <Card hover className="h-full flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      {round.badge}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-500">
-                      {round.duration} • {round.questionsCount}
-                    </span>
-                  </div>
-                  <h3 className="font-display font-bold text-xl text-slate-950">
-                    {round.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {round.format}
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-                  <p>
-                    <strong className="text-slate-900">Access:</strong>{" "}
-                    {round.access}
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">Qualification:</strong>{" "}
-                    {round.qualification}
-                  </p>
-                </div>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. ELIGIBILITY SECTION */}
-      <section className="bg-white border-y border-slate-200/80 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-              Eligibility Criteria
-            </p>
-            <h2 className="font-display font-extrabold text-3xl text-slate-950 tracking-tight">
-              Who Can Participate?
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              Open to students from any recognized college or university.
-              Registration and competition are strictly individual.
-            </p>
-          </div>
-          <div className="md:col-span-7 grid sm:grid-cols-2 gap-4">
-            {[
-              {
-                icon: GraduationCap,
-                title: "Any Recognized College",
-                desc: "UG & PG students across all departments and years of study.",
-              },
-              {
-                icon: UserCheck,
-                title: "Individual Participation Only",
-                desc: "Solo entries only. Team registrations are not supported.",
-              },
-              {
-                icon: Layers,
-                title: "Round 1 Open Access",
-                desc: "All registered & eligible students can attempt Preliminary Round 1.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Merit-Based Round 2",
-                desc: "Only Round 1 qualifiers meeting admin-set criteria enter the Final.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2"
-                >
-                  <Icon className="w-5 h-5 text-emerald-600" />
-                  <h3 className="font-display font-bold text-sm text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>
 
-      {/* 6. QUIZ CATEGORIES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-            Syllabus &amp; Domains
-          </p>
-          <h2 className="font-display font-extrabold text-3xl text-slate-950 tracking-tight">
-            Quiz Categories
-          </h2>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {QUIZ_CATEGORIES.map((cat, idx) => (
-            <motion.div
-              key={cat.title}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.3, delay: idx * 0.06 }}
-              whileHover={{ y: -4 }}
-            >
-              <Card hover className="h-full">
-                <BookOpen className="w-5 h-5 text-emerald-600 mb-3" />
-                <h3 className="font-display font-bold text-base text-slate-900">
-                  {cat.title}
-                </h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  {cat.description}
-                </p>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. MARKS, RANKINGS & CERTIFICATES */}
-      <section className="bg-emerald-950 text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">
-                Marks &amp; Recognition
+      {/* SCENE 3: PYTHON & JAVA MCQ CHALLENGE */}
+      <section className="border-y border-white/10 bg-[#0A1014] py-24 sm:py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="editorial-reveal flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+                02 / Round 1 Discipline
               </p>
-              <h2 className="font-display font-extrabold text-3xl text-white tracking-tight">
-                Scores, Rankings &amp; Certificates
+              <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
+                50 MCQs. Python &amp; Java.
+              </h2>
+              <p className="text-slate-400 leading-relaxed">
+                On Sunday, 3 January 2027, all eligible registrants enter Round
+                1—fifty carefully structured multiple-choice questions testing
+                syntax precision, output tracing, and logical clarity.
+              </p>
+            </div>
+
+            {/* Interactive Language Switcher */}
+            <div className="inline-flex rounded-xl bg-white/5 p-1 border border-white/10 self-start">
+              {HERO_CODE_SNIPPETS.map((item, idx) => (
+                <button
+                  key={item.lang}
+                  type="button"
+                  onClick={() => setActiveLang(idx)}
+                  className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                    activeLang === idx
+                      ? "bg-emerald-500 text-slate-950"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {item.lang}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="editorial-reveal rounded-3xl bg-[#070B0E] border border-white/10 p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
+                <Code2 className="w-4 h-4" />
+                <span>{HERO_CODE_SNIPPETS[activeLang].lang} Track Focus</span>
+              </div>
+              <h3 className="font-display font-bold text-2xl text-white">
+                {activeLang === 0
+                  ? "Pythonic Logic & Data Flow"
+                  : "Java Types, OOP & Execution"}
+              </h3>
+              <p className="text-sm text-slate-400 leading-relaxed">
+                {activeLang === 0
+                  ? "Expect questions covering comprehensions, mutability, recursion, scope rules, and dry-run output prediction."
+                  : "Expect questions covering JVM behavior, inheritance, collections, exception handling, and object references."}
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 rounded-2xl bg-[#0D1318] border border-white/10 overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-white/10 text-xs font-mono text-slate-400">
+                {HERO_CODE_SNIPPETS[activeLang].file}
+              </div>
+              <pre className="p-6 text-sm font-mono text-emerald-300 leading-relaxed overflow-x-auto">
+                <code>{HERO_CODE_SNIPPETS[activeLang].code}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SCENE 4: COMPETITION JOURNEY (Pinned Horizontal on Desktop, Vertical on Mobile) */}
+      <section ref={journeyWrapRef} className="py-24 sm:py-28 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+                03 / The Progression
+              </p>
+              <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
+                Competition Journey
               </h2>
             </div>
-            <p className="text-sm text-emerald-200/80">
-              One-day merit session — focused on marks, accuracy, and verified
-              certificates.
-            </p>
+            <div className="inline-flex items-center gap-2 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-4 py-2 rounded-full">
+              <Mail className="w-3.5 h-3.5" />
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Qualifiers informed via Email &amp; WhatsApp</span>
+            </div>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {RECOGNITION_INFO.map((item, idx) => (
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            ref={journeyTrackRef}
+            className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-nowrap gap-6"
+          >
+            {JOURNEY_STAGES.map((stage) => (
               <div
-                key={item.title}
-                className="rounded-2xl bg-white/5 border border-white/10 p-6 space-y-3"
+                key={stage.step}
+                className="lg:w-[420px] shrink-0 rounded-3xl bg-[#0D1318] border border-white/10 p-8 flex flex-col justify-between min-h-[280px]"
               >
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-                  {idx === 1 ? (
-                    <Trophy className="w-5 h-5" />
-                  ) : (
-                    <Award className="w-5 h-5" />
-                  )}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-display font-extrabold text-3xl text-emerald-400">
+                      {stage.step}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {stage.timing}
+                    </span>
+                  </div>
+                  <p className="text-xs uppercase tracking-widest text-slate-400 font-semibold">
+                    {stage.phase}
+                  </p>
+                  <h3 className="font-display font-bold text-2xl text-white">
+                    {stage.title}
+                  </h3>
                 </div>
-                <h3 className="font-display font-bold text-lg text-white">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-emerald-100/90 leading-relaxed">
-                  {item.detail}
-                </p>
-                <p className="text-xs text-emerald-400 font-semibold">
-                  {item.note}
+                <p className="text-sm text-slate-300 leading-relaxed pt-6 border-t border-white/10 mt-6">
+                  {stage.description}
                 </p>
               </div>
             ))}
@@ -370,115 +471,105 @@ export default function LandingPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* 8. HOW TO PARTICIPATE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-            Step-by-Step Process
-          </p>
-          <h2 className="font-display font-extrabold text-3xl text-slate-950 tracking-tight">
-            How to Participate
-          </h2>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {HOW_TO_PARTICIPATE.map((item) => (
-            <Card key={item.step}>
-              <span className="font-display font-extrabold text-2xl text-emerald-600">
-                {item.step}
-              </span>
-              <h3 className="font-display font-bold text-base text-slate-900 mt-3">
-                {item.title}
-              </h3>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                {item.description}
-              </p>
-            </Card>
-          ))}
+      {/* SCENE 5: PRIZE SHOWCASE (Monumental Typographic List) */}
+      <section className="border-y border-white/10 bg-[#0A1014] py-24 sm:py-32">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="editorial-reveal mb-14 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+              04 / Recognition &amp; Rewards
+            </p>
+            <h2 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
+              Prize Showcase
+            </h2>
+          </div>
+
+          <div className="divide-y divide-white/10 border-y border-white/10">
+            {PRIZES_INFO.map((prize, idx) => (
+              <div
+                key={prize.rank}
+                className="editorial-reveal py-8 sm:py-10 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 group"
+              >
+                <div className="space-y-1">
+                  <span className="text-xs font-mono text-emerald-400">
+                    0{idx + 1} / {prize.rank}
+                  </span>
+                  <p className="text-sm text-slate-400">{prize.note}</p>
+                </div>
+                <span className="font-display font-extrabold text-4xl sm:text-6xl tracking-tight text-white group-hover:text-emerald-400 transition-colors">
+                  {prize.amount}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 9. FREQUENTLY ASKED QUESTIONS */}
-      <section className="bg-white border-t border-slate-200/80 py-16 sm:py-20">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-              FAQs
+      {/* SCENE 6: REGISTRATION INVITATION & FAQ */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-24 sm:py-32 space-y-20">
+        <div className="space-y-6">
+          <div className="editorial-reveal space-y-2">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+              05 / Clarifications
             </p>
-            <h2 className="font-display font-extrabold text-3xl text-slate-950 tracking-tight">
+            <h2 className="font-display font-extrabold text-3xl text-white tracking-tight">
               Frequently Asked Questions
             </h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-white/10 border-y border-white/10">
             {FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
-                  key={faq.q}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden"
-                >
+                <div key={faq.q} className="py-2">
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-display font-bold text-sm sm:text-base text-slate-900 cursor-pointer"
+                    className="w-full flex items-center justify-between gap-4 py-4 text-left font-display font-bold text-base text-white cursor-pointer"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22, ease: "easeOut" }}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed">
-                          {faq.a}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {isOpen && (
+                    <p className="pb-4 text-sm text-slate-300 leading-relaxed">
+                      {faq.a}
+                    </p>
+                  )}
                 </div>
               );
             })}
           </div>
+        </div>
 
-          {/* Bottom CTA */}
-          <div className="mt-12 rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
-              <div>
-                <p className="font-display font-bold text-slate-900">
-                  Ready to represent your college?
-                </p>
-                <p className="text-xs text-slate-600">
-                  Individual registration takes under 2 minutes.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onNavigate("competition")}
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Schedule</span>
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => onNavigate("register")}
-              >
-                <span>Register Now</span>
-              </Button>
-            </div>
+        {/* Closing Editorial Invitation */}
+        <div className="editorial-reveal text-center space-y-6 py-8">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-400">
+            Sunday, 3 January 2027 • {availabilityLabel}
+          </p>
+          <h2 className="font-display font-extrabold text-4xl sm:text-6xl tracking-tight text-white">
+            THE NEXT LINE IS YOURS.
+          </h2>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => onNavigate("register")}
+              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-8"
+            >
+              <span>Register Now</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => onNavigate("competition")}
+              className="bg-white/5 hover:bg-white/10 text-white border-white/15"
+            >
+              <span>Read Full Rules</span>
+            </Button>
           </div>
         </div>
       </section>

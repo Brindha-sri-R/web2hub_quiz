@@ -65,6 +65,7 @@ router.put("/config", async (req, res) => {
       "round2Status",
       "cutoffMode",
       "cutoffValue",
+      "maxParticipants",
       "prelimPublished",
       "finalPublished",
     ];

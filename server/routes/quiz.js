@@ -7,11 +7,24 @@ import User from "../models/User.js";
 
 const router = express.Router();
 
-// GET /api/quiz/config — Public round status
+// GET /api/quiz/config — Public round status & live registration availability
 router.get("/config", async (_req, res) => {
   try {
-    const config = await CompetitionConfig.findOne({ key: "singleton" });
-    return res.json({ config });
+    const [config, registeredCount] = await Promise.all([
+      CompetitionConfig.findOne({ key: "singleton" }),
+      User.countDocuments({ role: "student" }),
+    ]);
+    const maxParticipants = config?.maxParticipants || 150;
+    const seatsRemaining = Math.max(0, maxParticipants - registeredCount);
+    return res.json({
+      config,
+      registrationStats: {
+        registeredCount,
+        maxParticipants,
+        seatsRemaining,
+        registrationOpen: seatsRemaining > 0,
+      },
+    });
   } catch {
     return res.status(500).json({ error: "Failed to load competition config." });
   }

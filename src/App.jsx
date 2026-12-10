@@ -33,6 +33,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [attempts, setAttempts] = useState([]);
   const [config, setConfig] = useState(null);
+  const [registrationStats, setRegistrationStats] = useState(null);
   const [activeRound, setActiveRound] = useState(1);
 
   const refreshSession = useCallback(async () => {
@@ -59,6 +60,7 @@ export default function App() {
     apiRequest("/quiz/config")
       .then((d) => {
         if (d.config) setConfig(d.config);
+        if (d.registrationStats) setRegistrationStats(d.registrationStats);
       })
       .catch(() => {});
   }, [refreshSession]);
@@ -109,7 +111,12 @@ export default function App() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            {route === "landing" && <LandingPage onNavigate={navigate} />}
+            {route === "landing" && (
+              <LandingPage
+                onNavigate={navigate}
+                registrationStats={registrationStats}
+              />
+            )}
             {route === "competition" && (
               <CompetitionDetailsPage onNavigate={navigate} />
             )}
@@ -117,6 +124,7 @@ export default function App() {
               <RegistrationPage
                 onNavigate={navigate}
                 onAuthSuccess={handleAuthSuccess}
+                registrationStats={registrationStats}
               />
             )}
             {route === "login" && (

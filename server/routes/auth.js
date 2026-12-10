@@ -51,6 +51,16 @@ router.post("/register", async (req, res) => {
         .json({ error: "An account with this email already exists." });
     }
 
+    // Enforce backend participant limit (default 150)
+    const config = await CompetitionConfig.findOne({ key: "singleton" });
+    const maxParticipants = config?.maxParticipants || 150;
+    const currentCount = await User.countDocuments({ role: "student" });
+    if (currentCount >= maxParticipants) {
+      return res.status(403).json({
+        error: `Registration closed: maximum limit of ${maxParticipants} participants has been reached.`,
+      });
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
       fullName: fullName.trim(),

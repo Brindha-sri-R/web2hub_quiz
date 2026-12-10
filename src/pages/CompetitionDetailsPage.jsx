@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import {
   COMPETITION_META,
-  RECOGNITION_INFO,
+  PRIZES_INFO,
   ROUNDS_INFO,
 } from "../data/competitionData";
 import Button from "../components/ui/Button";
@@ -76,12 +76,12 @@ export default function CompetitionDetailsPage({ onNavigate }) {
           </Card>
         </div>
 
-        {/* Preliminary & Final Round Details */}
+        {/* Multi-Stage Structure */}
         <div className="space-y-4">
           <h2 className="font-display font-bold text-2xl text-slate-950">
-            Two-Round Structure &amp; Qualification Process
+            Multi-Stage Structure &amp; Qualification
           </h2>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {ROUNDS_INFO.map((round) => (
               <Card key={round.id}>
                 <StatusBadge status={round.badge} className="mb-3" />
@@ -161,14 +161,14 @@ export default function CompetitionDetailsPage({ onNavigate }) {
             <div className="flex items-center gap-2.5 mb-3">
               <Award className="w-5 h-5 text-emerald-600" />
               <h2 className="font-display font-bold text-lg text-slate-900">
-                Marks &amp; Certificates
+                Prizes &amp; Certificates
               </h2>
             </div>
             <ul className="space-y-2.5 text-sm text-slate-600">
-              {RECOGNITION_INFO.map((r) => (
-                <li key={r.title}>
-                  <strong className="text-slate-900">{r.title}:</strong>{" "}
-                  {r.detail}
+              {PRIZES_INFO.map((p) => (
+                <li key={p.rank}>
+                  <strong className="text-slate-900">{p.rank}:</strong>{" "}
+                  {p.amount} — {p.note}
                 </li>
               ))}
             </ul>

@@ -19,6 +19,7 @@ const competitionConfigSchema = new mongoose.Schema(
       default: "min_percentage",
     },
     cutoffValue: { type: Number, default: 60 },
+    maxParticipants: { type: Number, default: 150 },
     prelimPublished: { type: Boolean, default: true },
     finalPublished: { type: Boolean, default: false },
   },

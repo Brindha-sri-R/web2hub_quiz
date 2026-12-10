@@ -14,7 +14,11 @@ const YEAR_OPTIONS = [
   { value: "Postgraduate", label: "Postgraduate (PG)" },
 ];
 
-export default function RegistrationPage({ onNavigate, onAuthSuccess }) {
+export default function RegistrationPage({
+  onNavigate,
+  onAuthSuccess,
+  registrationStats,
+}) {
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -106,9 +110,16 @@ export default function RegistrationPage({ onNavigate, onAuthSuccess }) {
             Student Registration
           </h1>
           <p className="text-sm text-slate-600">
-            Register individually for Round 1 (Preliminary) of the Web2Hub
-            one-day Inter-College Quiz session.
+            Register individually for Round 1 (50 Python &amp; Java MCQs) on{" "}
+            <strong>Sunday, 3 January 2027</strong>.
           </p>
+          {registrationStats && (
+            <p className="text-xs font-semibold text-emerald-700">
+              {registrationStats.registrationOpen
+                ? `${registrationStats.seatsRemaining} of ${registrationStats.maxParticipants} seats remaining`
+                : `Registration Closed (${registrationStats.registeredCount}/${registrationStats.maxParticipants} seats filled)`}
+            </p>
+          )}
         </div>
 
         {apiError && (
@@ -226,9 +237,16 @@ export default function RegistrationPage({ onNavigate, onAuthSuccess }) {
               variant="primary"
               size="lg"
               className="w-full"
-              disabled={submitting}
+              disabled={
+                submitting ||
+                (registrationStats && !registrationStats.registrationOpen)
+              }
             >
-              {submitting ? "Creating Account..." : "Create Individual Account"}
+              {registrationStats && !registrationStats.registrationOpen
+                ? "Registration Full (150/150)"
+                : submitting
+                ? "Creating Account..."
+                : "Create Individual Account"}
             </Button>
 
             <p className="text-center text-sm text-slate-600">
