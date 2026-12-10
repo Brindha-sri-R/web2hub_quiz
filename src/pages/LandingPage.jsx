@@ -1,14 +1,11 @@
-import HeroIntro from "../components/home/HeroIntro";
-import StorySection from "../components/home/StorySection";
+import BrandRevealHero from "../components/home/BrandRevealHero";
+import EditorialStory from "../components/home/EditorialStory";
 
 export default function LandingPage({ onNavigate, registrationStats }) {
   return (
     <main className="overflow-x-clip">
-      <HeroIntro
-        onNavigate={onNavigate}
-        registrationStats={registrationStats}
-      />
-      <StorySection
+      <BrandRevealHero onNavigate={onNavigate} />
+      <EditorialStory
         onNavigate={onNavigate}
         registrationStats={registrationStats}
       />

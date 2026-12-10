@@ -2,12 +2,14 @@ export const WEB2HUB_URL = "https://web2hub.com/";
 
 export const COMPETITION_META = {
   title: "CODEQUEST 2027",
-  eventContext: "Web2Hub’s inaugural coding challenge",
-  foundedText: "Founded March 2026",
+  eventWordmark: "CODEQUEST",
+  eventEdition: "2027",
+  eventContext: "Web2Hub’s first coding competition",
+  foundedText: "Founded in March 2026.",
   tagline: "THE NEXT LINE IS YOURS.",
-  storyTagline: "Think beyond the code.",
+  storyTagline: "Now, the first challenge begins.",
   subtitle:
-    "150 participants. Multiple stages. One opportunity to prove your skills.",
+    "Web2Hub brings students together to explore technology, challenge their thinking, and put their coding skills to the test.",
   organizer: "Web2Hub Technologies",
   participationType: "Individual Only (No Teams)",
   eventDateDisplay: "Round 1: Jan 3 • Round 2: Jan 10, 2027",

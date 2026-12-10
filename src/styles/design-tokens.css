@@ -1,28 +1,31 @@
 :root {
-  /* Color Tokens */
-  --bg-arena: #070b0e;
-  --bg-surface: #0d1318;
-  --bg-cream: #f8f7f3;
-  --text-primary: #f8fafc;
-  --text-dark: #0f172a;
-  --text-muted: #94a3b8;
+  /* Editorial & Film Color Tokens */
+  --bg-film: #08090c;
+  --bg-arena: #08090c;
+  --bg-surface: #111318;
+  --bg-paper: #f7f5f0;
+  --bg-cream: #f7f5f0;
+  --text-primary: #f5f5f2;
+  --text-dark: #111318;
+  --text-muted: #8e94a0;
   --accent-green: #10b981;
   --accent-green-hover: #34d399;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --hairline-dark: rgba(255, 255, 255, 0.12);
+  --hairline-light: rgba(17, 19, 24, 0.12);
 
   /* Typography Tokens */
   --font-editorial: "Instrument Serif", Georgia, serif;
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
-  /* Type Scale */
-  --fs-hero: clamp(3rem, 8vw, 6.25rem);
-  --fs-xxl: clamp(2.1rem, 4.8vw, 3.75rem);
-  --fs-xl: clamp(1.35rem, 2.4vw, 1.875rem);
+  /* Mobile-First Fluid Scale */
+  --fs-wordmark: clamp(2.15rem, 10.5vw, 6.75rem);
+  --fs-hero: clamp(2.4rem, 7vw, 5.25rem);
+  --fs-chapter: clamp(1.85rem, 5vw, 3.75rem);
+  --fs-xxl: clamp(1.85rem, 4.8vw, 3.5rem);
 
-  /* Spacing & Radius */
-  --radius-card: 1.5rem;
-  --space-scene: clamp(4.5rem, 9vw, 8rem);
+  /* Spacing */
+  --radius-card: 1.25rem;
 }
 
 .font-editorial {
